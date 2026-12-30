@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DINESH.DEV — Admin Command Center</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;600;700;800;900&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+  <div class="hud-bg-grid"></div>
+
+  <!-- ================= PASSCODE GATE ================= -->
+  <section id="loginScreen" class="login-screen">
+    <div class="login-card">
+      <div class="login-corners"><span></span><span></span><span></span><span></span></div>
+      <div class="login-reactor">
+        <div class="ring-outer"></div>
+        <div class="ring-inner"></div>
+        <i class="fa-solid fa-shield-halved"></i>
+      </div>
+      <span class="login-eyebrow">RESTRICTED ACCESS</span>
+      <h1>ADMIN <b>PORTAL</b></h1>
+      <p class="login-subtitle">Enter your owner passcode to manage portfolio content and contact responses.</p>
+
+      <form id="loginForm" autocomplete="off">
+        <label for="passcodeInput">ADMIN PASSCODE</label>
+        <div class="passcode-field">
+          <i class="fa-solid fa-key field-icon"></i>
+          <input type="password" id="passcodeInput" placeholder="Enter passcode" required autofocus>
+          <button type="button" id="togglePasscode" class="toggle-pass-btn" aria-label="Show or hide passcode">
+            <i class="fa-solid fa-eye"></i>
+          </button>
+        </div>
+
+        <div id="loginError" class="login-error d-none" role="alert"></div>
+
+        <button type="submit" id="loginBtn" class="btn-hud-primary w-100 mt-3">
+          <i class="fa-solid fa-unlock-keyhole"></i> UNLOCK DASHBOARD
+        </button>
+      </form>
+
+      <div class="login-footer">
+        <a href="index.html"><i class="fa-solid fa-arrow-left"></i> Back to Live Portfolio</a>
+        <span id="loginServerStatus" class="status-badge status-checking">
+          <i class="fa-solid fa-circle"></i> CHECKING API
+        </span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= DASHBOARD SHELL ================= -->
+  <div id="dashboardApp" class="dashboard-app d-none">
+    <!-- Sidebar -->
+    <aside id="adminSidebar" class="admin-sidebar">
+      <div class="sidebar-brand">
+        <span class="brand-orb"><i class="fa-solid fa-atom"></i></span>
+        <div>
+          <strong>DINESH<span>.DEV</span></strong>
+          <small>ADMIN CONSOLE</small>
+        </div>
+        <button type="button" id="closeSidebarBtn" class="sidebar-close d-lg-none" aria-label="Close menu">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <nav class="sidebar-nav">
+        <button type="button" class="nav-tab active" data-tab="overview">
+          <i class="fa-solid fa-gauge-high"></i><span>OVERVIEW</span>
+        </button>
+        <button type="button" class="nav-tab" data-tab="contacts">
+          <i class="fa-solid fa-envelope-open-text"></i><span>CONTACTS</span>
+          <em id="unreadBadge" class="nav-badge d-none">0</em>
+        </button>
+        <button type="button" class="nav-tab" data-tab="projects">
+          <i class="fa-solid fa-rocket"></i><span>PROJECTS</span>
+        </button>
+        <button type="button" class="nav-tab" data-tab="skills">
+          <i class="fa-solid fa-microchip"></i><span>SKILLS</span>
+        </button>
+        <button type="button" class="nav-tab" data-tab="experiences">
+          <i class="fa-solid fa-briefcase"></i><span>EXPERIENCE</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <a href="index.html" target="_blank" class="sidebar-link">
+          <i class="fa-solid fa-arrow-up-right-from-square"></i><span>VIEW PORTFOLIO</span>
+        </a>
+        <button type="button" id="logoutBtn" class="sidebar-link sidebar-logout">
+          <i class="fa-solid fa-right-from-bracket"></i><span>LOCK &amp; LOGOUT</span>
+        </button>
+      </div>
+    </aside>
+    <div id="sidebarBackdrop" class="sidebar-backdrop d-lg-none"></div>
+
+    <!-- Main Area -->
+    <div class="admin-main">
+      <header class="admin-topbar">
+        <div class="topbar-left">
+          <button type="button" id="openSidebarBtn" class="mobile-menu-btn d-lg-none" aria-label="Open menu">
+            <i class="fa-solid fa-bars"></i>
+          </button>
+          <div>
+            <span class="topbar-eyebrow">SPRING BOOT • MYSQL</span>
+            <h2 id="pageTitle">SYSTEM OVERVIEW</h2>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <span id="apiStatusPill" class="status-badge status-online">
+            <i class="fa-solid fa-circle"></i> MYSQL ONLINE
+          </span>
+          <button type="button" id="refreshBtn" class="btn-hud-ghost" title="Refresh data">
+            <i class="fa-solid fa-rotate"></i><span class="d-none d-sm-inline"> REFRESH</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="admin-content">
+        <!-- TAB: OVERVIEW -->
+        <section id="tab-overview" class="tab-panel active">
+          <div class="row g-3 mb-4">
+            <div class="col-6 col-xl-3">
+              <div class="stat-card stat-red">
+                <div class="stat-icon"><i class="fa-solid fa-envelope"></i></div>
+                <div>
+                  <span class="stat-label">MESSAGES</span>
+                  <strong id="statContacts">0</strong>
+                  <small id="statUnread">0 unread</small>
+                </div>
+              </div>
+            </div>
+            <div class="col-6 col-xl-3">
+              <div class="stat-card stat-gold">
+                <div class="stat-icon"><i class="fa-solid fa-rocket"></i></div>
+                <div>
+                  <span class="stat-label">PROJECTS</span>
+                  <strong id="statProjects">0</strong>
+                  <small>Synced to MySQL</small>
+                </div>
+              </div>
+            </div>
+            <div class="col-6 col-xl-3">
+              <div class="stat-card stat-cyan">
+                <div class="stat-icon"><i class="fa-solid fa-microchip"></i></div>
+                <div>
+                  <span class="stat-label">SKILLS</span>
+                  <strong id="statSkills">0</strong>
+                  <small>Cards &amp; Cloud tags</small>
+                </div>
+              </div>
+            </div>
+            <div class="col-6 col-xl-3">
+              <div class="stat-card stat-green">
+                <div class="stat-icon"><i class="fa-solid fa-briefcase"></i></div>
+                <div>
+                  <span class="stat-label">TIMELINE</span>
+                  <strong id="statExperiences">0</strong>
+                  <small>Work &amp; Education</small>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel-box mb-4">
+            <div class="panel-header">
+              <h3><i class="fa-solid fa-bolt"></i> QUICK ACTIONS</h3>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+              <button type="button" class="btn-hud-primary" data-quick="new-project">
+                <i class="fa-solid fa-plus"></i> ADD PROJECT
+              </button>
+              <button type="button" class="btn-hud-outline" data-quick="new-skill">
+                <i class="fa-solid fa-plus"></i> ADD SKILL
+              </button>
+              <button type="button" class="btn-hud-outline" data-quick="new-experience">
+                <i class="fa-solid fa-plus"></i> ADD EXPERIENCE
+              </button>
+              <button type="button" class="btn-hud-ghost" data-quick="view-contacts">
+                <i class="fa-solid fa-envelope-open-text"></i> VIEW CONTACT RESPONSES
+              </button>
+            </div>
+          </div>
+
+          <div class="panel-box">
+            <div class="panel-header">
+              <h3><i class="fa-solid fa-inbox"></i> RECENT CONTACT RESPONSES</h3>
+              <button type="button" class="btn-hud-ghost btn-sm" data-quick="view-contacts">VIEW ALL</button>
+            </div>
+            <div id="recentContactsList" class="table-responsive"></div>
+          </div>
+        </section>
+
+        <!-- TAB: CONTACTS -->
+        <section id="tab-contacts" class="tab-panel">
+          <div class="panel-box">
+            <div class="panel-header flex-wrap gap-3">
+              <h3><i class="fa-solid fa-envelope-open-text"></i> CONTACT FORM RESPONSES</h3>
+              <div class="d-flex flex-wrap gap-2 align-items-center">
+                <div class="search-box">
+                  <i class="fa-solid fa-magnifying-glass"></i>
+                  <input type="text" id="contactSearch" placeholder="Search name, email, subject...">
+                </div>
+                <select id="contactFilter" class="hud-select">
+                  <option value="ALL">All Messages</option>
+                  <option value="UNREAD">Unread Only</option>
+                  <option value="READ">Read Only</option>
+                </select>
+              </div>
+            </div>
+            <div id="contactsTableWrap" class="table-responsive"></div>
+          </div>
+        </section>
+
+        <!-- TAB: PROJECTS -->
+        <section id="tab-projects" class="tab-panel">
+          <div class="panel-box">
+            <div class="panel-header flex-wrap gap-3">
+              <h3><i class="fa-solid fa-rocket"></i> MANAGE PROJECTS</h3>
+              <button type="button" id="addProjectBtn" class="btn-hud-primary">
+                <i class="fa-solid fa-plus"></i> NEW PROJECT
+              </button>
+            </div>
+            <div id="projectsTableWrap" class="table-responsive"></div>
+          </div>
+        </section>
+
+        <!-- TAB: SKILLS -->
+        <section id="tab-skills" class="tab-panel">
+          <div class="panel-box">
+            <div class="panel-header flex-wrap gap-3">
+              <div class="d-flex align-items-center flex-wrap gap-3">
+                <h3><i class="fa-solid fa-microchip"></i> MANAGE SKILLS</h3>
+                <div class="filter-pills" id="skillFilterPills">
+                  <button type="button" class="filter-pill active" data-skill-filter="ALL">ALL</button>
+                  <button type="button" class="filter-pill" data-skill-filter="CARD">CARDS</button>
+                  <button type="button" class="filter-pill" data-skill-filter="CLOUD">CLOUD TAGS</button>
+                </div>
+              </div>
+              <button type="button" id="addSkillBtn" class="btn-hud-primary">
+                <i class="fa-solid fa-plus"></i> NEW SKILL
+              </button>
+            </div>
+            <div id="skillsTableWrap" class="table-responsive"></div>
+          </div>
+        </section>
+
+        <!-- TAB: EXPERIENCES -->
+        <section id="tab-experiences" class="tab-panel">
+          <div class="panel-box">
+            <div class="panel-header flex-wrap gap-3">
+              <div class="d-flex align-items-center flex-wrap gap-3">
+                <h3><i class="fa-solid fa-briefcase"></i> MANAGE EXPERIENCE &amp; EDUCATION</h3>
+                <div class="filter-pills" id="expFilterPills">
+                  <button type="button" class="filter-pill active" data-exp-filter="ALL">ALL</button>
+                  <button type="button" class="filter-pill" data-exp-filter="EXPERIENCE">EXPERIENCE</button>
+                  <button type="button" class="filter-pill" data-exp-filter="EDUCATION">EDUCATION</button>
+                </div>
+              </div>
+              <button type="button" id="addExpBtn" class="btn-hud-primary">
+                <i class="fa-solid fa-plus"></i> NEW ENTRY
+              </button>
+            </div>
+            <div id="experiencesTableWrap" class="table-responsive"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- ================= CONTACT DETAIL MODAL ================= -->
+  <div class="modal fade" id="contactModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+      <div class="modal-content hud-modal">
+        <div class="modal-header">
+          <h5 class="modal-title"><i class="fa-solid fa-envelope-open"></i> MESSAGE DETAILS</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body" id="contactModalBody"></div>
+        <div class="modal-footer justify-content-between">
+          <button type="button" id="modalContactDelete" class="btn-hud-danger">
+            <i class="fa-solid fa-trash"></i> DELETE
+          </button>
+          <div class="d-flex gap-2 flex-wrap">
+            <button type="button" id="modalContactToggleRead" class="btn-hud-ghost">
+              <i class="fa-solid fa-check"></i> MARK READ
+            </button>
+            <a id="modalContactReply" href="#" class="btn-hud-primary">
+              <i class="fa-solid fa-reply"></i> REPLY EMAIL
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= PROJECT MODAL ================= -->
+  <div class="modal fade" id="projectModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+      <div class="modal-content hud-modal">
+        <form id="projectForm">
+          <div class="modal-header">
+            <h5 class="modal-title" id="projectModalTitle"><i class="fa-solid fa-rocket"></i> ADD PROJECT</h5>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body">
+            <input type="hidden" id="projectId">
+            <div class="row g-3">
+              <div class="col-md-8">
+                <label>PROJECT TITLE *</label>
+                <input type="text" id="projectTitle" class="hud-input" required maxlength="200">
+              </div>
+              <div class="col-md-4">
+                <label>CATEGORY / TYPE *</label>
+                <input type="text" id="projectType" class="hud-input" placeholder="MICROSERVICES PLATFORM" required maxlength="100">
+              </div>
+              <div class="col-12">
+                <label>DESCRIPTION *</label>
+                <textarea id="projectDescription" class="hud-input" rows="4" required maxlength="4000"></textarea>
+              </div>
+              <div class="col-12">
+                <label>TECH STACK (comma-separated) *</label>
+                <input type="text" id="projectTechStack" class="hud-input" placeholder="Java, Spring Boot, Hibernate, MySQL, JWT, React.Js" required maxlength="500">
+              </div>
+              <div class="col-md-6">
+                <label>FONT AWESOME ICON CLASS</label>
+                <div class="icon-preview-row">
+                  <span class="icon-preview-box" id="projectIconPreview"><i class="fa-solid fa-code"></i></span>
+                  <input type="text" id="projectIconClass" class="hud-input" value="fa-solid fa-code" maxlength="100">
+                </div>
+              </div>
+              <div class="col-md-3">
+                <label>DISPLAY ORDER</label>
+                <input type="number" id="projectOrder" class="hud-input" value="1" min="0">
+              </div>
+              <div class="col-md-3 d-flex align-items-end pb-2">
+                <label class="hud-switch mb-0">
+                  <input type="checkbox" id="projectFeatured">
+                  <span>FEATURED</span>
+                </label>
+              </div>
+              <div class="col-md-6">
+                <label>GITHUB REPO URL (optional)</label>
+                <input type="url" id="projectRepoUrl" class="hud-input" placeholder="https://github.com/..." maxlength="500">
+              </div>
+              <div class="col-md-6">
+                <label>LIVE DEMO URL (optional)</label>
+                <input type="url" id="projectLiveUrl" class="hud-input" placeholder="https://..." maxlength="500">
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn-hud-ghost" data-bs-dismiss="modal">CANCEL</button>
+            <button type="submit" class="btn-hud-primary"><i class="fa-solid fa-floppy-disk"></i> SAVE PROJECT</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= SKILL MODAL ================= -->
+  <div class="modal fade" id="skillModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+      <div class="modal-content hud-modal">
+        <form id="skillForm">
+          <div class="modal-header">
+            <h5 class="modal-title" id="skillModalTitle"><i class="fa-solid fa-microchip"></i> ADD SKILL</h5>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body">
+            <input type="hidden" id="skillId">
+            <div class="row g-3">
+              <div class="col-md-4">
+                <label>SKILL TYPE *</label>
+                <select id="skillTagGroup" class="hud-select w-100">
+                  <option value="CARD">Skill Card (Animated)</option>
+                  <option value="CLOUD">Tech Cloud Pill</option>
+                </select>
+              </div>
+              <div class="col-md-8">
+                <label id="skillCategoryLabel">CARD TITLE / CATEGORY *</label>
+                <input type="text" id="skillCategory" class="hud-input" placeholder="JAVA & SPRING BOOT" required maxlength="120">
+              </div>
+              <div class="col-12" id="skillItemsGroup">
+                <label>SKILLS LIST (comma or • separated)</label>
+                <input type="text" id="skillItems" class="hud-input" placeholder="Core Java, Spring Boot, Hibernate/JPA, JUnit, Maven" maxlength="500">
+              </div>
+              <div class="col-md-6" id="skillProficiencyGroup">
+                <label>PROFICIENCY: <strong id="skillProfValue" class="text-gold">90%</strong></label>
+                <input type="range" id="skillProficiency" class="form-range hud-range" min="0" max="100" value="90">
+              </div>
+              <div class="col-md-6" id="skillLevelGroup">
+                <label>LEVEL LABEL</label>
+                <input type="text" id="skillLevelLabel" class="hud-input" placeholder="EXPERT / ADVANCED" value="EXPERT" maxlength="40">
+              </div>
+              <div class="col-md-8">
+                <label>FONT AWESOME ICON CLASS</label>
+                <div class="icon-preview-row">
+                  <span class="icon-preview-box" id="skillIconPreview"><i class="fa-solid fa-code"></i></span>
+                  <input type="text" id="skillIconClass" class="hud-input" value="fa-solid fa-code" maxlength="100">
+                </div>
+              </div>
+              <div class="col-md-4">
+                <label>DISPLAY ORDER</label>
+                <input type="number" id="skillOrder" class="hud-input" value="1" min="0">
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn-hud-ghost" data-bs-dismiss="modal">CANCEL</button>
+            <button type="submit" class="btn-hud-primary"><i class="fa-solid fa-floppy-disk"></i> SAVE SKILL</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= EXPERIENCE MODAL ================= -->
+  <div class="modal fade" id="experienceModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+      <div class="modal-content hud-modal">
+        <form id="experienceForm">
+          <div class="modal-header">
+            <h5 class="modal-title" id="expModalTitle"><i class="fa-solid fa-briefcase"></i> ADD EXPERIENCE / EDUCATION</h5>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body">
+            <input type="hidden" id="expId">
+            <div class="row g-3">
+              <div class="col-md-4">
+                <label>ENTRY TYPE *</label>
+                <select id="expEntryType" class="hud-select w-100">
+                  <option value="EXPERIENCE">EXPERIENCE</option>
+                  <option value="EDUCATION">EDUCATION</option>
+                </select>
+              </div>
+              <div class="col-md-8">
+                <label>ROLE / DEGREE TITLE *</label>
+                <input type="text" id="expRole" class="hud-input" placeholder="JAVA FULL-STACK DEVELOPER INTERN" required maxlength="180">
+              </div>
+              <div class="col-md-6">
+                <label>ORGANIZATION / INSTITUTION *</label>
+                <input type="text" id="expOrganization" class="hud-input" required maxlength="180">
+              </div>
+              <div class="col-md-3">
+                <label>DATE RANGE *</label>
+                <input type="text" id="expDateRange" class="hud-input" placeholder="JAN 2026 — FEB 2026" required maxlength="100">
+              </div>
+              <div class="col-md-3">
+                <label>LOCATION</label>
+                <input type="text" id="expLocation" class="hud-input" placeholder="CHENNAI" maxlength="100">
+              </div>
+              <div class="col-12">
+                <label>DESCRIPTION *</label>
+                <textarea id="expDescription" class="hud-input" rows="4" required maxlength="4000"></textarea>
+              </div>
+              <div class="col-12">
+                <label>TAGS (comma-separated)</label>
+                <input type="text" id="expTags" class="hud-input" placeholder="Spring Boot, Hibernate, REST APIs, MySQL" maxlength="500">
+              </div>
+              <div class="col-md-8">
+                <label>FONT AWESOME ICON CLASS</label>
+                <div class="icon-preview-row">
+                  <span class="icon-preview-box" id="expIconPreview"><i class="fa-solid fa-laptop-code"></i></span>
+                  <input type="text" id="expIconClass" class="hud-input" value="fa-solid fa-laptop-code" maxlength="100">
+                </div>
+              </div>
+              <div class="col-md-4">
+                <label>DISPLAY ORDER</label>
+                <input type="number" id="expOrder" class="hud-input" value="1" min="0">
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn-hud-ghost" data-bs-dismiss="modal">CANCEL</button>
+            <button type="submit" class="btn-hud-primary"><i class="fa-solid fa-floppy-disk"></i> SAVE ENTRY</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= CONFIRM DELETE MODAL ================= -->
+  <div class="modal fade" id="confirmModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-sm modal-dialog-centered">
+      <div class="modal-content hud-modal">
+        <div class="modal-header">
+          <h5 class="modal-title text-danger"><i class="fa-solid fa-triangle-exclamation"></i> CONFIRM DELETE</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <p id="confirmText" class="mb-0"></p>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-hud-ghost" data-bs-dismiss="modal">CANCEL</button>
+          <button type="button" id="confirmDeleteBtn" class="btn-hud-danger"><i class="fa-solid fa-trash"></i> DELETE</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="adminToast" class="admin-toast">
+    <i class="fa-solid fa-circle-check"></i>
+    <span>Action completed.</span>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>
